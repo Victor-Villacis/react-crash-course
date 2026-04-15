@@ -1,0 +1,16 @@
+{
+  "name": "react-crash-course",
+  "private": true,
+  "scripts": {
+    "serve:lessons": "python3 -m http.server 4173",
+    "lesson-2:dev": "npm --prefix apps/lesson-2-vite-react-app run dev",
+    "lesson-2:build": "npm --prefix apps/lesson-2-vite-react-app run build",
+    "lesson-2:preview": "npm --prefix apps/lesson-2-vite-react-app run preview",
+    "lesson-3:dev": "npm --prefix apps/lesson-3-components-app run dev",
+    "lesson-3:build": "npm --prefix apps/lesson-3-components-app run build",
+    "lesson-3:preview": "npm --prefix apps/lesson-3-components-app run preview",
+    "lesson-4:dev": "npm --prefix apps/lesson-4-props-and-state-app run dev",
+    "lesson-4:build": "npm --prefix apps/lesson-4-props-and-state-app run build",
+    "lesson-4:preview": "npm --prefix apps/lesson-4-props-and-state-app run preview"
+  }
+}

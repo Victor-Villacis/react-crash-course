@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 1: React.createElement vs DOM</title>
+    <style>
+      :root {
+        --bg: #f5efe3;
+        --paper: #fffaf0;
+        --ink: #1f2933;
+        --muted: #52606d;
+        --accent: #c44900;
+        --accent-soft: #ffe3cf;
+        --line: #d9c7ab;
+        --code: #23262f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, #fff7ea 0%, transparent 35%),
+          linear-gradient(180deg, #f8f1e6 0%, #f1e7d8 100%);
+        color: var(--ink);
+      }
+
+      .page {
+        width: min(1100px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 40px 0 56px;
+      }
+
+      .hero {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 20px 40px rgba(70, 52, 24, 0.08);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 4vw, 3.3rem);
+        line-height: 1;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 70ch;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+      }
+
+      .mapping {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .mapping-card,
+      .panel,
+      .callout {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 12px 24px rgba(70, 52, 24, 0.05);
+      }
+
+      .mapping-card {
+        padding: 18px;
+      }
+
+      .mapping-card strong {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: var(--accent);
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .mapping-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 18px;
+        margin-top: 24px;
+      }
+
+      .panel {
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #fffaf0 0%, #fdf2e4 100%);
+      }
+
+      .panel-header h2 {
+        margin: 0 0 6px;
+        font-size: 1.2rem;
+      }
+
+      .panel-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .panel-body {
+        padding: 20px;
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        border-radius: 16px;
+        overflow-x: auto;
+        background: var(--code);
+        color: #f8fafc;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      h1 code,
+      p code {
+        padding: 0.08em 0.35em;
+        border-radius: 999px;
+        background: #f4e2cc;
+        color: #7c2d12;
+        font-size: 0.9em;
+      }
+
+      .output {
+        min-height: 120px;
+        margin-top: 16px;
+        padding: 18px;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        background: #fffdf8;
+      }
+
+      .lesson-title {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #0f172a;
+      }
+
+      .component-card {
+        padding: 16px;
+        border: 1px solid #e7d6bb;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #fff9ef 0%, #fffcf5 100%);
+      }
+
+      .component-title {
+        margin: 0 0 8px;
+        font-size: 1.3rem;
+        color: #7c2d12;
+      }
+
+      .component-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .callout {
+        margin-top: 24px;
+        padding: 22px;
+        background: linear-gradient(135deg, var(--accent-soft) 0%, #fff8ef 100%);
+      }
+
+      .callout h2 {
+        margin: 0 0 10px;
+      }
+
+      .callout p {
+        margin: 0;
+        color: var(--ink);
+        line-height: 1.6;
+      }
+
+      .note {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          width: min(100% - 20px, 1100px);
+          padding: 20px 0 32px;
+        }
+
+        .hero,
+        .mapping-card,
+        .panel-body,
+        .callout {
+          padding: 18px;
+        }
+
+        .panel-header {
+          padding: 16px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">React Crash Course</p>
+        <h1>Lesson 1: <code>React.createElement</code> vs plain DOM JavaScript</h1>
+        <p>
+          This lesson shows the same UI in two styles. The React version
+          describes the element in one call. The DOM version builds the real
+          browser node step by step. React is still JavaScript running in the
+          page as a library.
+        </p>
+
+        <div class="mapping">
+          <article class="mapping-card">
+            <strong>1. Type</strong>
+            <p>
+              The first argument tells React what element to create, like
+              <code>"h2"</code> or <code>"button"</code>.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>2. Props</strong>
+            <p>
+              The second argument holds configuration like
+              <code>className</code>, <code>id</code>, or event handlers.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>3. Children</strong>
+            <p>
+              The third argument is what goes inside the element, like text or
+              nested elements.
+            </p>
+          </article>
+        </div>
+
+        <div class="mapping">
+          <article class="mapping-card">
+            <strong>React Is A Library</strong>
+            <p>
+              React is not a browser feature. We load it into the page with a
+              script tag, then call its JavaScript functions.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>Virtual DOM</strong>
+            <p>
+              The term virtual DOM refers to React's in-memory UI description
+              that React compares before updating the real DOM.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>Not Shadow DOM</strong>
+            <p>
+              Shadow DOM is a separate browser feature for web components. It is
+              not the same thing as React's virtual DOM.
+            </p>
+          </article>
+        </div>
+
+        <div class="mapping">
+          <article class="mapping-card">
+            <strong>Component Idea</strong>
+            <p>
+              A React component can be a plain JavaScript function that returns
+              a React element.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>Still No JSX</strong>
+            <p>
+              Components do not require JSX. A function can return
+              <code>React.createElement(...)</code> directly.
+            </p>
+          </article>
+
+          <article class="mapping-card">
+            <strong>Same HTML File</strong>
+            <p>
+              This page is still ordinary HTML loading React and ReactDOM from
+              CDN script tags at the bottom.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>React example</h2>
+            <p>
+              React gets a description of the UI. ReactDOM later renders it.
+            </p>
+          </div>
+          <div class="panel-body">
+            <pre><code>const reactElement = React.createElement(
+  "h2",
+  { className: "lesson-title" },
+  "Hello from React"
+);</code></pre>
+
+            <div class="output" id="react-output"></div>
+
+            <p class="note">React element object preview:</p>
+            <pre><code id="react-object-preview"></code></pre>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Plain DOM JavaScript</h2>
+            <p>
+              JavaScript creates the actual browser node directly, one step at
+              a time.
+            </p>
+          </div>
+          <div class="panel-body">
+            <pre><code>const domHeading = document.createElement("h2");
+domHeading.className = "lesson-title";
+domHeading.textContent = "Hello from JavaScript";
+
+document.getElementById("dom-output").appendChild(domHeading);</code></pre>
+
+            <div class="output" id="dom-output"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Component example</h2>
+            <p>
+              A component is a JavaScript function. React can render it by
+              calling <code>React.createElement(App)</code>.
+            </p>
+          </div>
+          <div class="panel-body">
+            <pre><code>function App() {
+  return React.createElement(
+    "section",
+    { className: "component-card" },
+    React.createElement(
+      "h3",
+      { className: "component-title" },
+      "Hello from App"
+    ),
+    React.createElement(
+      "p",
+      null,
+      "App is a JavaScript function that returns a React element."
+    )
+  );
+}
+
+const componentElement = React.createElement(App);</code></pre>
+
+            <div class="output" id="component-output"></div>
+
+            <p class="note">React element preview for the component call:</p>
+            <pre><code id="component-object-preview"></code></pre>
+          </div>
+        </article>
+      </section>
+
+      <section class="callout">
+        <h2>Key teaching point</h2>
+        <p>
+          <code>React.createElement(...)</code> does not directly give us a
+          real DOM node. It creates a React element object that describes what
+          we want. Then ReactDOM takes that description and updates the browser
+          DOM.
+        </p>
+        <p class="note">
+          React starts with a JavaScript description, then updates real DOM
+          nodes.
+        </p>
+      </section>
+    </main>
+
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+    <script src="./react-example.js"></script>
+    <script src="./dom-example.js"></script>
+  </body>
+</html>

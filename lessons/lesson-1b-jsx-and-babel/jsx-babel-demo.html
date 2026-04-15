@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 1B: JSX and Babel</title>
+    <style>
+      :root {
+        --bg: #ecf3ea;
+        --paper: #fbfff8;
+        --ink: #1d2939;
+        --muted: #52606d;
+        --accent: #0f766e;
+        --accent-soft: #d8f3ee;
+        --line: #bfd8ce;
+        --code: #1f2937;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        background:
+          radial-gradient(circle at top right, #f8fffc 0%, transparent 32%),
+          linear-gradient(180deg, #eff8f1 0%, #e3efe7 100%);
+        color: var(--ink);
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 40px 0 56px;
+      }
+
+      .hero,
+      .panel,
+      .callout,
+      .mini-card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 0 16px 32px rgba(34, 68, 58, 0.06);
+      }
+
+      .hero {
+        padding: 28px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 1.02;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 72ch;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      h1 code,
+      p code,
+      li code {
+        padding: 0.08em 0.35em;
+        border-radius: 999px;
+        background: #d9efe9;
+        color: #115e59;
+        font-size: 0.9em;
+      }
+
+      .mini-grid,
+      .grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 24px;
+      }
+
+      .mini-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .mini-card {
+        padding: 18px;
+      }
+
+      .mini-card strong {
+        display: inline-block;
+        margin-bottom: 8px;
+        color: var(--accent);
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .mini-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+
+      .wide-panel {
+        margin-top: 18px;
+      }
+
+      .panel {
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #fdfffd 0%, #f0faf7 100%);
+      }
+
+      .panel-header h2 {
+        margin: 0 0 6px;
+        font-size: 1.2rem;
+      }
+
+      .panel-header p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .panel-body {
+        padding: 20px;
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        border-radius: 16px;
+        overflow-x: auto;
+        background: var(--code);
+        color: #f8fafc;
+        font-size: 0.94rem;
+        line-height: 1.6;
+      }
+
+      .output {
+        min-height: 132px;
+        margin-top: 16px;
+        padding: 18px;
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        background: #fdfffc;
+      }
+
+      .demo-card {
+        padding: 18px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #e8faf4 0%, #f9fffd 100%);
+        border: 1px solid #c8e6dc;
+      }
+
+      .demo-card h2 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+      }
+
+      .demo-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .note {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .callout {
+        margin-top: 24px;
+        padding: 22px;
+        background: linear-gradient(135deg, var(--accent-soft) 0%, #f6fffc 100%);
+      }
+
+      .callout h2 {
+        margin: 0 0 10px;
+      }
+
+      .callout p {
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          width: min(100% - 20px, 1120px);
+          padding: 20px 0 32px;
+        }
+
+        .hero,
+        .mini-card,
+        .panel-body,
+        .callout {
+          padding: 18px;
+        }
+
+        .panel-header {
+          padding: 16px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">React Crash Course</p>
+        <h1>Lesson 1B: <code>JSX</code> and Babel</h1>
+        <p>
+          JSX is the friendlier syntax most people use in React. It looks a bit
+          like HTML, but it is really JavaScript syntax that must be transformed
+          before the browser can run it.
+        </p>
+
+        <div class="mini-grid">
+          <article class="mini-card">
+            <strong>JSX</strong>
+            <p>A nicer way to describe React elements.</p>
+          </article>
+
+          <article class="mini-card">
+            <strong>Babel</strong>
+            <p>Transforms JSX into JavaScript that the browser can execute.</p>
+          </article>
+
+          <article class="mini-card">
+            <strong>Result</strong>
+            <p>The end result is still a React element object that ReactDOM renders.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>JSX source</h2>
+            <p>
+              This version reads more like markup, which is why many React
+              developers prefer it.
+            </p>
+          </div>
+          <div class="panel-body">
+            <pre><code>const jsxCard = (
+  &lt;section className="demo-card"&gt;
+    &lt;h2&gt;Hello from JSX&lt;/h2&gt;
+    &lt;p&gt;JSX is a nicer way to describe UI.&lt;/p&gt;
+  &lt;/section&gt;
+);</code></pre>
+
+            <div class="output" id="jsx-output"></div>
+
+            <p class="note">React element object preview after transformation:</p>
+            <pre><code id="jsx-object-preview"></code></pre>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Classic transform mental model</h2>
+            <p>
+              This is the clearest way to see what the JSX means underneath.
+            </p>
+          </div>
+          <div class="panel-body">
+            <pre><code>const createElementCard = React.createElement(
+  "section",
+  { className: "demo-card" },
+  React.createElement("h2", null, "Hello from JSX"),
+  React.createElement("p", null, "JSX is a nicer way to describe UI.")
+);</code></pre>
+
+            <div class="output" id="classic-output"></div>
+
+            <p class="note">Equivalent React element object preview:</p>
+            <pre><code id="classic-object-preview"></code></pre>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel wide-panel">
+        <div class="panel-header">
+          <h2>Actual Babel output on this page</h2>
+          <p>
+            Babel Standalone transforms <code>jsx-example.jsx</code> in the
+            browser. The generated JavaScript appears here.
+          </p>
+        </div>
+        <div class="panel-body">
+          <pre><code id="babel-transform-output">Loading transformed code...</code></pre>
+          <p class="note">
+            Optional console command:
+            <code>transformLessonJsx()</code>
+          </p>
+        </div>
+      </section>
+
+      <section class="callout">
+        <h2>Key teaching point</h2>
+        <p>
+          This page loads Babel Standalone from a CDN, so the JSX can be
+          transformed live without using npm or Vite yet. In most real React
+          apps, tools like Vite handle this transform during development and
+          build time.
+        </p>
+        <p class="note">
+          JSX is not a second language. It is a nicer syntax that gets
+          transformed into JavaScript.
+        </p>
+      </section>
+    </main>
+
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script
+      type="text/babel"
+      data-presets="react"
+      src="./jsx-example.jsx"
+    ></script>
+    <script src="./classic-transform-example.js"></script>
+    <script src="./babel-transform-preview.js"></script>
+  </body>
+</html>

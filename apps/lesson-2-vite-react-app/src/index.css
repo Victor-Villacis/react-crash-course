@@ -1,0 +1,64 @@
+:root {
+  font-family: 'Avenir Next', 'Trebuchet MS', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #17333b;
+  background:
+    radial-gradient(circle at top right, #f8fff6 0%, transparent 32%),
+    linear-gradient(180deg, #f0f6ec 0%, #e6efea 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --surface: #fffdf9;
+  --line: #d4dfd9;
+  --muted: #526871;
+  --accent: #0d9488;
+  --accent-dark: #115e59;
+  --code-bg: #edf2ee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1,
+h2 {
+  color: #10252b;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.3rem);
+  line-height: 0.98;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+code {
+  padding: 0.15em 0.45em;
+  border-radius: 999px;
+  background: var(--code-bg);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.92em;
+}
